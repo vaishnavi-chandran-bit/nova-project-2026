@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOVA Command Center</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">N</span>
+      <div>
+        <h1>NOVA Command Center</h1>
+        <p>Emergency resource allocation</p>
+      </div>
+    </div>
+    <span id="api-status" class="pill offline" role="status">connecting…</span>
+    <div class="actions">
+      <label class="seed">Scenario seed
+        <input id="seed" type="number" min="0" max="9999" value="1">
+      </label>
+      <button id="btn-demo" class="btn">Load demo scenario</button>
+      <button id="btn-compare" class="btn primary">Compare strategies</button>
+      <button id="btn-dispatch-optimal" class="btn good">Dispatch (Optimal)</button>
+      <button id="btn-dispatch-greedy" class="btn">Dispatch (Greedy)</button>
+      <button id="btn-reset" class="btn danger">Reset</button>
+      <label class="auto"><input id="auto" type="checkbox" checked> Auto-refresh</label>
+    </div>
+  </header>
+
+  <main>
+    <section id="kpis" class="kpis" aria-label="Key figures"></section>
+
+    <div class="layout">
+      <div class="col">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>City grid</h2>
+            <div class="seg" role="group" aria-label="Routes shown on the map">
+              <button data-route="active" class="on">Active routes</button>
+              <button data-route="greedy" disabled>Preview greedy</button>
+              <button data-route="optimal" disabled>Preview optimal</button>
+              <button data-route="none">Hide routes</button>
+            </div>
+          </div>
+          <div class="map-wrap">
+            <svg id="map" viewBox="0 0 640 640" role="img"
+                 aria-label="8 by 8 city grid showing emergencies, units, congestion and routes"></svg>
+          </div>
+          <div class="map-tools">
+            <button id="btn-rush" class="btn">Simulate rush hour</button>
+            <button id="btn-clear-traffic" class="btn">Clear traffic</button>
+          </div>
+          <div class="legend" id="legend"></div>
+          <p class="hint">Click a road to cycle its traffic (free flow → ×2 → ×4 → ×8). Click an intersection to use it as the location in the forms below.</p>
+        </section>
+
+        <section class="panel">
+          <h2>Dispatch tools</h2>
+          <div class="forms">
+            <form id="form-emergency" autocomplete="off">
+              <h3>Report emergency</h3>
+              <label>Type
+                <select name="type">
+                  <option value="medical">Medical</option>
+                  <option value="accident">Accident</option>
+                  <option value="fire">Fire</option>
+                  <option value="crime">Crime</option>
+                </select>
+              </label>
+              <label>Victims
+                <input name="victims" type="number" min="0" max="50" value="0">
+              </label>
+              <label>Location (node)
+                <input name="location" type="number" min="0" value="0" required>
+              </label>
+              <label class="wide">Description
+                <input name="description" type="text" maxlength="200" placeholder="e.g. unconscious, trapped">
+              </label>
+              <button class="btn primary" type="submit">Report</button>
+            </form>
+            <form id="form-unit" autocomplete="off">
+              <h3>Add unit</h3>
+              <label>Type
+                <select name="type">
+                  <option value="ambulance">Ambulance</option>
+                  <option value="fire_truck">Fire truck</option>
+                  <option value="police">Police</option>
+                </select>
+              </label>
+              <label>Base location (node)
+                <input name="location" type="number" min="0" value="0" required>
+              </label>
+              <button class="btn" type="submit">Add unit</button>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="panel">
+          <div class="panel-head"><h2>Emergencies</h2><span id="em-count" class="muted"></span></div>
+          <div id="emergencies" class="list"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Units</h2><span id="un-count" class="muted"></span></div>
+          <div id="units" class="list"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Greedy vs optimal allocation</h2>
+      <div id="compare-body"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Performance analytics</h2>
+      <div id="analytics" class="analytics">
+        <div><h3>ETA per active assignment</h3><div id="an-eta"></div></div>
+        <div><h3>Emergencies by status</h3><div id="an-status"></div></div>
+        <div><h3>Fleet by type</h3><div id="an-fleet"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
